@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  deployhub-api:
+    build: .
+    container_name: deployhub-api
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATABASE_PATH=/app/data/deployhub.db
+    volumes:
+      - deployhub-data:/app/data
+      - deployhub-deployments:/app/deployments
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  deployhub-data:
+    driver: local
+  deployhub-deployments:
+    driver: local
